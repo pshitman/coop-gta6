@@ -1,0 +1,15 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: Expand-Archive -Path (Get-ChildItem *.zip)[0].FullName -DestinationPath src
+      - run: cargo build -p vicetwice --release --locked
+        working-directory: src/vicetwice
+      - run: copy src\vicetwice\target\release\vicetwice.dll vicetwice.asi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vicetwice
+          path: vicetwice.asi
